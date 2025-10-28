@@ -1,0 +1,34 @@
+// 32 x 32 register bank
+
+module regbank(rdata1,rdata2,wdata,sr1,sr2,dr,wr_en,clk,reset);
+  input [31:0]wdata;
+  input [4:0] sr1,sr2,dr;
+  input wr_en,clk,reset;
+  output reg [31:0] rdata1,rdata2;
+  integer k ;
+  
+  reg [31:0]regfile[31:0];
+  
+ // write operation
+  
+  always @ (posedge clk)
+    begin
+      if(reset) begin
+          for (k=0;k<32;k=k+1) begin
+   			regfile[k] <= 0;
+          end
+      end
+      else if(wr_en) 
+        begin
+          regfile[dr] <= wdata;
+        end
+    end
+  
+  always @ (wr_en or sr1 or sr2) 
+    begin
+      if (!wr_en) begin
+        rdata1 <= regfile[sr1];
+        rdata2 <= regfile[sr2];
+      end
+    end
+endmodule

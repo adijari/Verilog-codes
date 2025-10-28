@@ -1,0 +1,28 @@
+// Code your design here
+module mux_2x1(input i0, input i1, input sel,output reg out);
+ 
+  
+  always @ (i0 or i1 or sel) begin
+    case (sel)
+      1'b0: begin out = i0; end
+      1'b1: begin out = i1; end
+    endcase
+  end
+endmodule
+
+
+module mux_8x1(input[7:0]in, input [2:0]s, output reg out1);
+ 
+  wire [5:0]w;
+  
+  mux_2x1 m1(in[0],in[1],s[0],w[0]);
+  mux_2x1 m2(in[2],in[3],s[0],w[1]);
+  mux_2x1 m3(in[4],in[5],s[0],w[2]);
+  mux_2x1 m4(in[6],in[7],s[0],w[3]);
+
+  mux_2x1 m5(w[0],w[1],s[1],w[4]);
+  mux_2x1 m7(w[2],w[3],s[1],w[5]);
+  
+  mux_2x1 m8(w[4],w[5],s[2],out1);
+  
+endmodule

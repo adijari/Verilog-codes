@@ -1,0 +1,27 @@
+// Code your testbench here
+// or browse Examples
+
+`timescale 1ms/1ms
+module tb;
+  reg [3:0]a;
+  wire [3:0]ans;
+  
+  bcd_excess3 uut(.a(a),.out(ans));
+  
+  initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars(0,tb.uut.a);
+    $dumpvars(0,tb.uut.out);
+    $display("\t\t\t a[3:0]        out[3:0]\n");
+    $monitor($time," a[3:0]=%b   out[3:0]=%b ",a,ans);
+    a<=0;
+    
+    #10 a<=4'b0100;
+    #30 a<=4'b0110;
+    #20 a<=4'b0001;
+    #10 a<=4'b1100;
+    
+    #20 $finish;
+  end
+endmodule
+    

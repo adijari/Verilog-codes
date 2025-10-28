@@ -1,0 +1,66 @@
+// Code your testbench here
+// or browse Examples
+`timescale 1ns/1ps
+
+module tb_SR;
+
+  reg clk;
+  reg rst;
+  reg s;
+  reg r;
+  wire q;
+  wire qbar;
+
+  // Instantiate the SR module
+  SR uut (
+    .clk(clk),
+    .rst(rst),
+    .s(s),
+    .r(r),
+    .q(q),
+    .qbar(qbar)
+  );
+
+  // Clock generator: 10ns period (100MHz)
+  always #5 clk = ~clk;
+
+  initial begin
+    // Initialize inputs
+    clk = 0;
+    rst = 0;
+    s = 0;
+    r = 0;
+
+    // Apply reset
+    #10 rst = 1;  // Deassert reset
+
+    // Test: Set (S=1, R=0)
+    #10 s = 1; r = 0;
+    #10 s = 0; r = 0;
+
+    // Test: Reset (S=0, R=1)
+    #10 s = 0; r = 1;
+    #10 s = 0; r = 0;
+
+    // Test: Hold (S=0, R=0)
+    #10;
+
+    // Test: Invalid condition (S=1, R=1)
+    #10 s = 1; r = 1;
+    #10 s = 0; r = 0;
+
+    // Apply async reset again
+    #10 rst = 0;
+    #10 rst = 1;
+
+    // Finish simulation
+    #20 $finish;
+  end
+
+  // Monitor output
+  initial begin
+    $display("Time\tclk\trst\ts\tr\tq\tqbar");
+    $monitor("%0dns\t%b\t%b\t%b\t%b\t%b\t%b", $time, clk, rst, s, r, q, qbar);
+  end
+
+endmodule

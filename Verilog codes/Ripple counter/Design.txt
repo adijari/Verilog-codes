@@ -1,0 +1,38 @@
+module ripple (clk,rst,q);
+  input clk,rst;
+  output [3:0]q;
+
+  t_ff t0(q[0],clk,rst);
+  t_ff t1(q[1],q[0],rst);
+  t_ff t2(q[2],q[1],rst);
+  t_ff t3(q[3],q[2],rst);
+endmodule
+  
+
+
+module t_ff(q,clk,rst);
+ input clk,rst;
+ output reg q;
+ wire d; 
+  d_ff x(q,d,clk,rst);
+  not y(d,q);
+endmodule
+
+
+module d_ff(q,d,clk,rst);
+ input clk,rst,d;
+ output reg q;
+  
+  always @ (posedge clk or posedge rst)
+    begin
+      if(rst)
+        begin
+          q=1'b0;
+        end
+      else
+        begin
+        q=d;
+        end
+    end
+endmodule  
+  

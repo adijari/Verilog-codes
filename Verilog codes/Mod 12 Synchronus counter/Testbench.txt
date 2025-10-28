@@ -1,0 +1,31 @@
+`timescale 1ns/1ns
+
+module tb;
+  
+  reg clock;
+  reg reset;
+  wire [3:0]q;
+  wire [3:0]qbar;
+  
+  mod12 dut (.clk(clock),.reset(reset),.q(q),.qbar(qbar));
+  
+  initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars(0,tb);
+    clock = 0;
+    reset = 0;
+    
+    #15;
+    
+    reset = 1;
+    #15;
+    reset = 0;
+    
+  end
+  
+  always #5 clock = ~clock;
+endmodule
+    
+  
+
+

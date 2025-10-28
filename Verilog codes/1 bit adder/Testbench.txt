@@ -1,0 +1,33 @@
+// Code your testbench here
+// or browse Examples
+module test();
+  reg x;
+  reg y;
+  reg c;
+  wire sum;
+  wire cout;
+  
+  adder A0(.a(x),.b(y),.c(c),.sum(sum),.cout(cout));
+  
+  initial begin
+    $dumpfile("dump.vcd");
+  //  $dumpvars;
+    $dumpvars(0, test.A0.sum);
+    $dumpvars(0, test.A0.a);
+    $dumpvars(0, test.A0.b);
+    $dumpvars(0, test.A0.c);
+    $dumpvars(0, test.A0.cout);
+
+    $display ("A  B  C  Sum Cout");
+    $monitor("%b  %b  %b  %b  %b", x,y,c,sum,cout);
+    x=0;y=1;c=1;#10;
+    x=1;y=1;c=0;#10;
+    x=0;y=0;c=0;#10;
+    x=1;y=1;c=1;#10;
+    x=0;y=0;c=1;#10;
+    x=0;y=1;c=0;#10;
+    x=1;y=0;c=0;#10;
+    x=0;y=1;c=1;#10;
+    x=1;y=0;c=1;#10;
+  end
+endmodule

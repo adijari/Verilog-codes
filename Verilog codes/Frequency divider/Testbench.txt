@@ -1,0 +1,29 @@
+// Code your testbench here
+// or browse Examples
+
+`timescale 1ns/1ns
+
+module tb_freq_1s;
+
+  reg clk = 0;
+  wire newclk;
+
+  // Instantiate the module
+  freq_1s uut (
+    .clk(clk),
+    .newclk(newclk)
+  );
+
+  // Generate clock (100 MHz -> 10 ns period)
+  always #5 clk = ~clk;
+
+  initial begin
+    // Simulation time limit
+    $display("Starting simulation...");
+    $dumpfile("freq_1s_tb.vcd");  // For waveform viewing
+    $dumpvars(0, tb_freq_1s.uut.newclk);
+    $dumpvars(0, tb_freq_1s.uut.clk);
+  
+  end
+
+endmodule

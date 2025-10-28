@@ -1,0 +1,44 @@
+// Code your testbench here
+// or browse Examples
+
+module test;
+  
+  reg [9:0] address;
+  reg [7:0] data_in;
+  reg write, select;
+  integer k,myseed;
+  wire [7:0] data_out;
+  
+  ram dut(.addr(address),.data_in(data_in),.data_out(data_out),.wr(write),.cs(select));
+  
+  initial 
+    begin
+      $dumpfile("dump.vcd");
+      $dumpvars(0,test);
+      myseed = 35;
+      write = 1;
+      select = 1;
+      
+      for (k=0;k < 1024; k=k+1)
+        begin
+          
+         data_in = (k+k) ;
+         address = k;
+       #1; // $display("Writing: Address = %d, Data = %d", address, data_in);
+        end
+      
+   #10 ;
+      
+      write = 0;
+      repeat(20)
+        begin
+          address = $random(myseed) % 1024;
+          #1;
+          $display ("Address : %d, Data : %d",address,data_out);
+          #1;
+        end
+        #100; 
+  $finish;
+    end
+
+endmodule

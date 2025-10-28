@@ -1,0 +1,34 @@
+// Code your design here
+module FA (a,b,sum,cout,cin);
+  input [3:0]a;
+  input [3:0]b;
+  input cin;
+  output reg [3:0]sum;
+  output wire [3:0]cout;
+  
+  adder U1(sum[0],cout[0],cin,a[0],b[0]);
+  adder U2(sum[1],cout[1],cout[0],a[1],b[1]);
+  adder U3(sum[2],cout[2],cout[1],a[2],b[2]);
+  adder U4(sum[3],cout[3],cout[2],a[3],b[3]);
+  
+endmodule
+
+
+module adder (sum,cout,c,a,b);
+  input a,b,c;
+  output reg sum,cout;
+  wire w1,w2,w3;
+  
+
+  xor x1 (w3,a,b);
+  xor x2 (sum,w3,c);
+  and a1 (w1,a,b);
+  and a2 (w2,w3,c);
+  or o1(cout,w1,w2);
+
+endmodule
+  
+
+
+// avoid using Primitive gates inside always block, if using always then use behavioural modelling 
+// for instance adder module always block will contain sum = a^b^c

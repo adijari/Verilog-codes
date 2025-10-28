@@ -1,0 +1,21 @@
+// Code your testbench here
+// or browse Examples
+
+module test;
+  wire out;
+  reg in1,in2;
+  integer k;
+  
+  cmosnand dut (.x(in1),.y(in2),.f(out));
+  
+  initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars(0,test);
+    for(k=0; k<4; k=k+1)
+      begin
+        #5 {in1,in2} = k;
+        $monitor($time,"in1 = %b, in2 = %b, out = %b",in1,in2,out);
+      end
+    #30 $finish;
+  end
+endmodule

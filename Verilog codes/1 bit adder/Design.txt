@@ -1,0 +1,9 @@
+// Code your design here
+module adder (sum,cout,c,a,b);
+  input a,b,c;
+  output reg sum,cout;
+  
+ assign {cout,sum} = a + b + c;
+  
+endmodule
+  

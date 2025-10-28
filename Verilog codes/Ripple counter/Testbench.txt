@@ -1,0 +1,28 @@
+// Code your testbench here
+// or browse Examples
+
+module testbench;
+  reg clk;
+  reg reset;
+  wire [3:0]q;
+  
+  ripple dut(.clk(clk),.rst(reset),.q(q));
+
+  
+ 
+  always #2 clk=~clk;
+  initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars;
+    clk=0;
+    reset = 1;
+  end
+  
+  initial begin
+    $monitor("Time=%0t q=%d", $time, q);
+    reset = 1 ;
+    #5;
+    reset = 0;
+  end
+  
+endmodule

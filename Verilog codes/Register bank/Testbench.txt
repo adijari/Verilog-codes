@@ -1,0 +1,59 @@
+// Code your testbench here
+// or browse Examples
+
+
+module regfile_test;
+  
+  reg [31:0]wdata;
+  reg [4:0] sr1,sr2,dr;
+  reg wr_en,clk,reset;
+  wire [31:0] rdata1,rdata2;
+  integer k ;
+  
+  regbank REG (.wdata(wdata),.sr1(sr1),.sr2(sr2),.dr(dr),.wr_en(wr_en),.clk(clk),.reset(reset),.rdata1(rdata1),.rdata2(rdata2));
+  
+  initial  begin
+    $dumpfile("regfile.vcd");
+    $dumpvars(0,regfile_test);
+    clk = 0;
+    reset = 0;
+    wr_en = 0;
+    #2;
+    reset = 1;
+    #5;
+    reset = 0;
+  end
+  
+  initial begin
+    #13;
+    for(k=0;k<32;k=k+1)
+      begin
+        wr_en = 1;
+        dr=k;
+        wdata = k+1;
+        #4;
+         wr_en = 0;
+        #1;
+         sr1 = k; 
+         sr2 = k-1;
+        #5;
+        
+        $display("reg[%2d] = %d,reg[%2d] = %d",sr1,rdata1,sr2,rdata2);
+      end
+  
+  //  #20;
+ //   wr_en = 0;
+ //   for(k=0;k<32;k=k+1)
+ //     begin
+    //    sr1 = k; sr2 = k+1;
+     //   #5;
+        
+   //     $display("reg[%2d]=%d,reg[%2d]=%d",sr1,rdata1,sr2,rdata2);
+  //    end
+    
+    #600;
+    $finish;
+  end
+    always #5 clk = ~clk;
+
+endmodule

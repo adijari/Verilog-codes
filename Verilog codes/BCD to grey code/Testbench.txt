@@ -1,0 +1,24 @@
+// Code your testbench here
+// or browse Examples
+
+`timescale 1ns/1ns
+module tb;
+  reg [3:0]a;
+  wire [3:0]b;
+  
+  bcd_grey uut(.a(a),.b(b));
+  
+  initial begin 
+    $dumpfile("dump.vcd");
+    $dumpvars(0,tb.uut.a);
+    $dumpvars(0,tb.uut.b);
+    a=0;
+    #10; a<=4'b1010;
+    #10; a<=4'b1001;
+    #10; a<=4'b0010;
+    #10; a<=4'b1100;
+    
+    #20;
+    $finish;
+  end
+endmodule

@@ -1,0 +1,67 @@
+// Code your testbench here
+// or browse Examples
+`timescale 1ns/1ns
+module tb;
+  reg a;
+  reg clk;
+  reg rst;
+  wire b;
+  wire add;
+   
+  seq_det uut(.a(a),.clk(clk),.rst(rst),.b(b),.add(add));
+  
+  initial begin
+    $monitor($time , "\t b=%b , \t a=%b , \t add=%b",b,a,add);
+    $dumpfile("dump.vcd");
+    $dumpvars(0,tb);
+    
+    clk = 0;
+    rst = 0;
+    a = 0;
+    #5;
+    rst = 1;
+    #5; 
+    rst = 0;
+    
+     #10; a = 1;
+     #10; a = 0;
+    
+     #10; a = 1;
+     #10; a = 0;
+     #10; a = 1;
+     #10; a = 0;
+     #10; a = 1;
+     #10; a = 1;
+    
+     #10; a = 1;
+     #10; a = 0;
+     
+     #10; a = 1;
+     #10; a = 0;
+     #10; a = 1;
+     #10; a = 0;
+     #10; a = 1;
+     #10; a = 1;
+    
+     #10; a = 1;
+     #10; a = 1;
+    
+     #10; a = 1;
+     #10; a = 0;
+     #10; a = 1;
+     #10; a = 0;
+     #10; a = 1;
+     #10; a = 1;
+    
+   
+   
+    
+   #50;
+    $finish;
+    
+   
+  end
+  
+  always #5 clk=~clk;
+  
+endmodule

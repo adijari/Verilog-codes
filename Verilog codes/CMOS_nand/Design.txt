@@ -1,0 +1,15 @@
+// Code your design here
+
+module cmosnand (x,y,f);
+  input x,y;
+  output f;
+  supply1 vdd;
+  supply0 gnd;
+  wire a;
+  
+  pmos p1 (f,vdd,x);
+  pmos p2 (f,vdd,y);
+  nmos n1 (a,gnd,y);
+  nmos n2 (f,a,x);
+  
+endmodule

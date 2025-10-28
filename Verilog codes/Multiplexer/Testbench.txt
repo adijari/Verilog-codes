@@ -1,0 +1,33 @@
+// Code your testbench here
+// or browse Examples
+`timescale 1ns/1ns
+module tb;
+  reg [7:0]in;
+  reg [2:0]s;
+  wire out1;
+  
+  mux_8x1 uut (.in(in),.s(s),.out1(out1));
+  
+  initial begin
+    s = 0;
+    in=0;
+    $dumpfile("mux_2x1.vcd");
+    $dumpvars(0,tb.uut.in);
+    $dumpvars(0,tb.uut.s);
+    $dumpvars(0,tb.uut.out1);
+    #10;
+    s = 3'b010; in=8'b01001101; 
+    #10;
+    s = 3'b110; in=8'b01001101; 
+    #10;
+    s = 3'b011; in=8'b01001101; 
+    #10;
+    s = 3'b001; in=8'b01001101; 
+    #10;
+    s = 3'b100; in=8'b01001101; 
+    #10;
+    s = 3'b011; in=8'b01001101; 
+ 
+  end
+endmodule
+ 

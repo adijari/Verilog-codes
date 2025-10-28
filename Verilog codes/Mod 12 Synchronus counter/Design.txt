@@ -1,0 +1,31 @@
+module jk(input j, input k , input rst, input clk, output reg q);
+  always @ (posedge clk) begin
+    if (rst) begin
+      q <= 0;
+    end else begin
+      case({j,k})
+        2'b00: q <= q;
+        2'b01: q <= 0;
+        2'b10: q <= 1;
+        2'b11: q <= ~q;
+      endcase
+    end
+  end
+endmodule
+
+
+module mod12(input clk, input reset, output wire [3:0]q, output wire [3:0]qbar);
+  
+  wire p,r,s;
+  assign qbar = ~q;
+  assign p = q[0] & q[1]; 
+  assign r = p & qbar[3];
+  assign s = p & q[2];
+  
+    
+  jk j0 (1'b1, 1'b1,reset,clk,q[0]);
+  jk j1 (q[0], q[0],reset,clk,q[1]);
+  jk j2 (r   , p   ,reset,clk,q[2]);
+  jk j3 (s   , p   ,reset,clk,q[3]);
+
+endmodule

@@ -1,0 +1,29 @@
+// Code your testbench here
+// or browse Examples
+module FA_tb();
+  reg [3:0]x;
+  reg [3:0]y;
+  reg cin;
+  reg [3:0]sum;
+  wire [3:0]cout;
+  
+  FA F1(.a(x),.b(y),.cin(cin),.sum(sum),.cout(cout));
+  
+initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars(0,FA_tb);
+  $monitor($time, ": a=%b + b=%b = sum=%b, cout=%b, cin=%b", x, y, sum, cout[3], cin);
+    
+         x = 4'b0110; y = 4'b0010; cin = 1'b1; #10;
+  		 x = 4'b0100; y = 4'b0111; cin = 1'b0; #10;
+  		 x = 4'b0010; y = 4'b0010; cin = 1'b1; #10;
+  		 x = 4'b0100; y = 4'b0011; cin = 1'b1; #10;
+  		 x = 4'b1110; y = 4'b1010; cin = 1'b0; #10;
+  		 x = 4'b0100; y = 4'b0110; cin = 1'b0; #10;
+   		 x = 4'b1010; y = 4'b1010; cin = 1'b1; #10;
+  		 x = 4'b0111; y = 4'b1010; cin = 1'b0; #10;
+	
+
+end
+  
+endmodule

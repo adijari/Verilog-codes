@@ -1,0 +1,55 @@
+// Testbench
+module test;
+  reg d;
+  reg clock;
+  reg reset;
+  wire q;
+  
+  d_ff dff(.clk(clock),.rst(reset),.q(q),.d(d));
+  
+  always #2 clock=~clock;
+  
+  initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars(1);
+    
+    clock =0;
+    reset =1;
+    d = 0;
+    
+      #10;
+    d=1;reset=0;
+    display;
+      #10;
+    d=0;reset=0;
+    display;
+      #10;
+    d=0;reset=0;
+    display;
+      #10;
+    d=1;reset=0;
+    display;
+      #10;
+    d=0;reset=0;
+    display;
+      #10;
+    d=0;reset=0;
+    display;
+      #10;
+    d=1;reset=0;
+    display;
+      #10;
+    d=1;reset=0;
+    display;
+      #10;
+    d=1;reset=0;
+    display;
+      #10;
+    d=0;reset=0;
+    display;
+  end
+    
+  task display;
+    #1 $display("d:%0h,q:%0h",d,q);
+  endtask
+endmodule
