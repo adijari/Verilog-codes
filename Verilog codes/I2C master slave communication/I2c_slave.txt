@@ -1,0 +1,152 @@
+module i2c_fpga_slave (
+  inout wire m_sda,
+  inout wire m_scl,
+  
+  output reg [6:0]addr, // address from master
+  output reg [7:0]data_from_m, // data from master
+  output reg rw,
+  input wire [7:0] data_from_0,
+  input wire [7:0] data_from_1
+  
+);
+  
+  localparam READ_ADDR = 0, READ_ACK = 1, READ_DATA = 2, WRITE_DATA = 3, READ_ACK2 = 4;
+  localparam [6:0]V_ADDR0 = 7'h48;
+  localparam [6:0]V_ADDR1 = 7'h49;
+  
+  reg slave_select = 0;
+  reg[7:0] counter;
+  reg [9:0] state = 0;
+  reg [7:0] temp_address = 0;
+  reg [7:0] temp_data_0 = 0;
+  reg [7:0] temp_data_1 = 0;
+  reg [7:0] temp_data_m = 0; 
+  reg address_match = 0; 
+  
+  reg sda_out = 1;
+  reg write_enable = 0;
+  
+  assign m_sda = (write_enable == 1)? sda_out: 'hz;
+  
+  always @(negedge m_sda) begin
+    if(m_scl==1'b1) begin
+      state <= READ_ADDR;
+      counter<=8'd7;
+      write_enable <= 0;
+      address_match = 0;
+    end
+  end
+  
+  always @(posedge m_sda) begin
+    if(m_scl==1'b1) begin
+      state <= READ_ADDR;
+      counter<=8'd7;
+      write_enable <= 0;      
+    end
+  end
+  
+  always@(posedge m_scl) begin
+    case(state) 
+     READ_ADDR : begin
+       temp_address[counter] <= m_sda;
+       if(counter == 0) 
+         state<=READ_ACK;
+         else
+           counter <= counter -1;
+     end
+    
+      READ_ACK : begin
+        counter<=8'd7;
+        address_match<=0;
+        if(temp_address[7:1]==V_ADDR0) begin
+          address_match<=1;
+          slave_select <= 0;
+          addr <= temp_address[7:1];
+          rw   <= temp_address[0];
+          if(temp_address[0] == 0) begin
+            state <= READ_DATA;
+            counter<=8'd7;
+          end 
+          else begin
+              state<= WRITE_DATA;
+              counter<=8'd7;
+              temp_data_0 <= data_from_0;
+            end
+        end
+        else if  (temp_address[7:1]==V_ADDR1) begin
+          address_match<=1;
+          slave_select <= 1;
+          addr <= temp_address[7:1];
+          rw   <= temp_address[0];
+          if( temp_address[0] == 0) begin
+            state <= READ_DATA;
+          end 
+          else begin
+              state<= WRITE_DATA;
+              temp_data_1 <= data_from_1;
+            end
+          end
+        else begin
+        address_match <= 1'b0;                   
+        state      <= READ_ADDR; 
+        end
+      
+      end
+      
+      READ_DATA : begin
+        temp_data_m[counter] <= m_sda;
+        data_from_m[counter] <= m_sda;
+        if(counter == 0) begin
+         state<=READ_ACK2;
+        end
+        else counter = counter - 1;             
+      end
+      
+      WRITE_DATA : begin //master wants to read 
+        if (counter == 0) begin                 
+           state <= READ_ADDR;                   
+         end else begin
+           counter <= counter - 1;              
+        end
+      end
+      
+      READ_ACK2 : begin
+        state    <= READ_ADDR; 
+      end
+    endcase
+  end
+  
+  always@(negedge m_scl) begin
+    case(state) 
+      
+      READ_ADDR : begin
+       write_enable<=0;
+      end
+      
+      READ_ACK : begin
+        
+         write_enable<=1;
+         sda_out<=0;
+       
+      end
+      
+      READ_DATA : begin
+      write_enable<=0;
+       end
+      
+       WRITE_DATA : begin //master wants to read 
+         write_enable<=1;
+         if (slave_select == 0) 
+           sda_out <= temp_data_0[counter];
+         else 
+           sda_out <= temp_data_1[counter];
+      end
+      
+       READ_ACK2 : begin
+         write_enable<=1;
+         sda_out<=0;
+      end
+    endcase
+  end
+  
+endmodule

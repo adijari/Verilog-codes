@@ -1,0 +1,93 @@
+`timescale 1ns/1ns
+
+module tb_i2c_write;
+
+  // system clock & reset
+  reg clk   = 0;
+  reg rst   = 1;
+
+  // I2C lines
+  tri1 sda;
+  tri1 scl;
+  pullup(sda);
+  pullup(scl);
+
+  // master control
+  reg        enable    = 0;
+  reg  [6:0] addr      = 7'h48;    // match V_ADDR0 in slave
+  reg        rw        = 1'b0;     // 0 = write
+  reg  [7:0] write_data = 8'hA5;   // data to send
+  wire [7:0] read_data;            // unused for write
+  wire sel;
+
+  // slave outputs
+  wire [6:0] slave_addr;
+  wire [7:0] data_from_master;
+  wire       slave_rw;
+
+  // slave input "registers"
+  reg [7:0] data_from_0 = 8'h11;
+  reg [7:0] data_from_1 = 8'h22;
+
+  // clock generation (100 MHz example -> 10 ns period)
+  always #5 clk = ~clk;
+
+  // instantiate master
+  i2c_master u_master (
+    .sda       (sda),
+    .scl       (scl),
+    .rst       (rst),
+    .clk       (clk),
+    .addr      (addr),
+    .enable    (enable),
+    .rw        (rw),
+    .read_data (read_data),
+    .write_data(write_data)
+  );
+
+  // instantiate slave
+  i2c_fpga_slave u_slave (
+    .m_sda      (sda),
+    .m_scl      (scl),
+    .addr       (slave_addr),
+    .data_from_m(data_from_master),
+    .rw         (slave_rw),
+    .data_from_0(data_from_0),
+    .data_from_1(data_from_1)
+  );
+
+  // stimulus
+  initial begin
+    // waveform dumping (if using e.g. iverilog)
+    $dumpfile("tb_i2c_write.vcd");
+    $dumpvars(0, tb_i2c_write);
+
+    // initial reset
+    rst = 1'b1;
+    enable = 1'b0;
+    #100;              // wait 100 ns
+
+    rst = 1'b0;
+    #100;
+
+    // start a single write transaction
+    rw         = 1'b0;    // write
+    write_data = 8'hA5;
+    addr       = 7'h48;   // match slave address
+
+    enable = 1'b1;
+    #100;
+    enable = 1'b0;        // one-shot pulse
+
+    // wait long enough for transaction to complete 
+    #5000;
+
+    $display("---- RESULT ----");
+    $display("Slave addr   = 0x%0h", slave_addr);
+    $display("Slave rw     = %0b",   slave_rw);
+    $display("Data from m  = 0x%0h", data_from_master);
+
+    $finish;
+  end
+
+endmodule
